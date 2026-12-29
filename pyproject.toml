@@ -1,0 +1,73 @@
+[tool.poetry]
+name = "yellowbox-rabbitmq"
+version = "0.1.0"
+description = "Yellowbox service that runs RabbitMQ for black-box tests"
+authors = ["biocatch ltd"]
+license = "MIT"
+readme = "readme.md"
+
+[tool.poetry.dependencies]
+python = "^3.14"
+# RabbitMQService forwards container_create_kwargs, added to Yellowbox in 0.8.6.
+yellowbox = ">=0.8.6"
+docker = ">=4.2.0"
+requests = "*"
+pika = "*"
+
+[tool.poetry.group.dev.dependencies]
+ruff = ">=0.0.267"
+# pytest-asyncio 0.21 (same pin as yellowbox-kraft) reads a private pytest API removed in pytest 9.
+pytest = ">=7,<9"
+pytest-cov = "*"
+mypy = ">=1"
+pytest-asyncio = "^0.21.0"
+types-requests = "*"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 120
+output-format = "full"
+[tool.ruff.lint]
+# https://beta.ruff.rs/docs/rules/
+select = ["I", "E", "W", "F", "N", "S", "BLE", "COM", "C4", "ISC", "ICN", "G", "PIE", "T20", "PYI", "Q", "SLF", "SIM",
+    "ERA", "PGH", "PLC", "PLE", "PLR", "PLW", "RUF", "PT", "UP", "B"]
+ignore = [
+    "ISC001",  # handled by formatter
+    "COM812", # trailing comma, handled by black
+    "UP035", # deprecated imports
+    "PLR0912", # Too many branches
+    "S104", # Possible binding to all interfaces
+    "S107", # hardcoded password, guest is RabbitMQ's public default
+    "S113", # requests without a timeout, we only call a local container
+    "PLR0913", # Too many arguments to function call
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+
+[tool.ruff.lint.flake8-pytest-style]
+raises-require-match-for = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "PT013", # Found incorrect import of pytest, use simple `import pytest` instead
+    "PT004", # Fixture does not return anything, add leading underscore
+    "S101", # asserts
+    "S311", # non-cryptographic random
+    "B011", # assert false
+]
+
+[tool.coverage.report]
+precision = 2
+exclude_lines = ["pragma: no cover", "raise NotImplementedError", "raise NotImplemented", "if TYPE_CHECKING:", "@overload"]
+
+[tool.mypy]
+ignore_missing_imports = true
+strict_optional = false
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
