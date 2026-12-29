@@ -22,9 +22,11 @@ def test_black_box():
     with docker_client() as client, RabbitMQService.run(client) as rabbit:
         with rabbit.connection() as connection:
             channel = connection.channel()
-            channel.queue_declare("my-queue")
+            channel.queue_declare("my-queue", durable=True)
             channel.basic_publish("", "my-queue", body=b"hello")
 ```
+
+The default image is `rabbitmq:latest`. Recent RabbitMQ versions reject queues that are neither durable nor exclusive, so declare queues with `durable=True`, or pass an older `image`.
 
 To use `reset_state()`, which deletes the queues between tests, start the service with `enable_management=True`.
 
